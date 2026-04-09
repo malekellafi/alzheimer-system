@@ -1,0 +1,208 @@
+.route-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+    background: var(--surface-card);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+
+        h2 {
+            margin: 0;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        p {
+            margin: 0.25rem 0 0;
+            color: var(--text-color-secondary);
+            font-size: 0.9rem;
+        }
+    }
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    &.draft {
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+    &.planned {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    &.in_progress {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    &.done {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    &.cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+}
+
+.actions-cell {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface-hover);
+
+    i {
+        font-size: 0.85rem;
+    }
+
+    &.btn-map {
+        color: var(--primary-color);
+
+        &:hover {
+            background: var(--primary-50);
+        }
+    }
+
+    &.btn-view {
+        color: var(--indigo-500);
+
+        &:hover {
+            background: var(--indigo-50);
+        }
+    }
+
+    &.btn-edit {
+        color: var(--blue-500);
+
+        &:hover {
+            background: var(--blue-50);
+        }
+    }
+
+    &.btn-status {
+        color: var(--orange-500);
+
+        &:hover {
+            background: var(--orange-50);
+        }
+    }
+
+    &.btn-delete {
+        color: var(--red-500);
+
+        &:hover {
+            background: var(--red-50);
+        }
+    }
+}
+
+.dialog-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: 1rem;
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-color-secondary);
+        }
+
+        input,
+        p-dropdown,
+        p-calendar {
+            width: 100%;
+        }
+    }
+}
+
+// Routes stops list in detailed view
+.stops-header {
+    margin-top: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--surface-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h3 {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+}
+
+.stop-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--surface-hover);
+    background: white;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+    .order-Badge {
+        width: 24px;
+        height: 24px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-right: 1rem;
+    }
+
+    .patient-info {
+        flex: 1;
+
+        .name {
+            font-weight: 600;
+            display: block;
+        }
+
+        .code {
+            font-size: 0.75rem;
+            color: var(--text-color-secondary);
+        }
+    }
+
+    .stop-status {
+        margin-right: 1rem;
+        font-size: 0.75rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        background: #f1f5f9;
+        color: #475569;
+    }
+}

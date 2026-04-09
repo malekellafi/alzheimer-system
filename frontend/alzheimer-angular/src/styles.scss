@@ -2,6 +2,7 @@
 
 // ─── Google Fonts ──────────────────────────────────────────────────────────────
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import 'leaflet/dist/leaflet.css';
 
 // ─── Primary accent (modern SaaS) ──────────────────────────────────────────────
 $primary-hex: #1E293B;
@@ -56,7 +57,8 @@ $primary-hex: #1E293B;
 }
 
 // ─── Global Reset & Transitions ────────────────────────────────────────────────
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -68,33 +70,52 @@ html, body {
 }
 
 // Smooth Layout Transitions
-* {
+*:not(.leaflet-container):not(.leaflet-container *) {
   transition: background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-              color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-              border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-              box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-              width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-              margin 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-              padding 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    margin 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    padding 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-// ─── Rich Dark Mode (Zinc-950 base) ────────────────────────────────────────────
-html.app-dark {
-  --surface-ground: #09090b;
-  --surface-section: #18181b;
-  --surface-card: #18181b;
-  --surface-overlay: #27272a;
-  --surface-border: #27272a;
-  --surface-hover: #27272a;
+// ─── Leaflet Global Reset (Fix Fragmented Tiles) ──────────────────────────
+.leaflet-container {
+  background: #f8fafc !important;
 
-  --text-color: #f4f4f5;
-  --text-color-secondary: #a1a1aa;
+  img.leaflet-tile {
+    max-width: none !important;
+    max-height: none !important;
+    width: 256px !important;
+    height: 256px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    image-rendering: auto !important;
+    transition: none !important;
+    opacity: 1 !important;
+    background: transparent !important;
+  }
 
-  --primary-color: #{$primary-hex};
-  --primary-color-text: #ffffff;
-  --primary-50: #1e293b;
-  --primary-500: #{$primary-hex};
+  .leaflet-pane,
+  .leaflet-tile,
+  .leaflet-marker-icon,
+  .leaflet-marker-shadow,
+  .leaflet-zoom-animated {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  * {
+    transition: none !important;
+  }
 }
+
+
+// ─── Rich Dark Mode (Disabled) ────────────────────────────────────────────────
+// Dark mode has been disabled in favor of a consistent light theme.
 
 // ─── PrimeNG component tweaks (iOS-like SaaS) ───────────────────────────────────
 // Primary buttons (default and explicit primary)
@@ -105,17 +126,20 @@ html.app-dark {
   color: var(--primary-color-text) !important;
   border-radius: v.$border-radius;
 }
+
 .p-button.p-button-primary:not(.p-button-text):not(.p-button-outlined):hover,
 .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-help):not(.p-button-warning):not(.p-button-danger):not(.p-button-text):not(.p-button-outlined):hover {
   background: var(--primary-600) !important;
   border-color: var(--primary-600) !important;
   color: var(--primary-color-text) !important;
 }
+
 .p-card {
   border-radius: v.$border-radius-lg !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06) !important;
   border: 1px solid var(--surface-border) !important;
 }
+
 .p-tag.p-tag-info,
 .p-badge.p-badge-info {
   background: var(--primary-color) !important;
@@ -142,11 +166,34 @@ html.app-dark {
 }
 
 // ─── Utility Classes ───────────────────────────────────────────────────────────
-.w-full { width: 100%; }
-.h-full { height: 100%; }
-.flex { display: flex; }
-.flex-column { flex-direction: column; }
-.align-items-center { align-items: center; }
-.justify-content-between { justify-content: space-between; }
-.gap-2 { gap: 0.5rem; }
-.mb-3 { margin-bottom: 1rem; }
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-column {
+  flex-direction: column;
+}
+
+.align-items-center {
+  align-items: center;
+}
+
+.justify-content-between {
+  justify-content: space-between;
+}
+
+.gap-2 {
+  gap: 0.5rem;
+}
+
+.mb-3 {
+  margin-bottom: 1rem;
+}

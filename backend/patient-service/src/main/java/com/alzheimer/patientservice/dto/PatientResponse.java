@@ -8,7 +8,10 @@ import lombok.Data;
 public class PatientResponse {
 
     private Long id;
+    private String patientCode;
     private String firstName;
     private String lastName;
     private Integer age;
+    private Double latitude;
+    private Double longitude;
 }

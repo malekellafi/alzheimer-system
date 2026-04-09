@@ -27,6 +27,54 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'delivery-tasks',
+        loadComponent: () =>
+          import('./features/delivery-tasks/delivery-task-list/delivery-task-list.component').then(
+            m => m.DeliveryTaskListComponent
+          ),
+      },
+      {
+        path: 'my-tasks',
+        loadComponent: () =>
+          import('./features/delivery-tasks/delivery-task-list/delivery-task-list.component').then(
+            m => m.DeliveryTaskListComponent
+          ),
+      },
+      {
+        path: 'staff',
+        loadComponent: () =>
+          import('./features/staff/staff-list/staff-list.component').then(m => m.StaffListComponent),
+      },
+      {
+        path: 'assignments',
+        loadComponent: () =>
+          import('./features/assignments/assignment-list/assignment-list.component').then(
+            m => m.AssignmentListComponent
+          ),
+      },
+      {
+        path: 'shifts',
+        loadComponent: () =>
+          import('./features/shifts/shift-list/shift-list.component').then(m => m.ShiftListComponent),
+      },
+      {
+        path: 'meal-slots',
+        loadComponent: () =>
+          import('./features/logistics/meal-slots/meal-slot-list.component').then(
+            m => m.MealSlotListComponent
+          ),
+      },
+      {
+        path: 'routes',
+        loadComponent: () =>
+          import('./features/logistics/routes/route-list.component').then(m => m.RouteListComponent),
+      },
+      {
+        path: 'map/:routeId',
+        loadComponent: () =>
+          import('./features/logistics/route-map/route-map.component').then(m => m.RouteMapComponent),
+      },
+      {
         path: 'appointments',
         loadComponent: () => import('./shared/components/placeholder/placeholder.component').then(m => m.PlaceholderComponent),
         data: { title: 'Appointments', icon: 'pi-calendar' }

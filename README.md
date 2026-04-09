@@ -104,6 +104,19 @@ docker-compose -f docker/docker-compose.yml up -d
 ```
 > **Note**: Ensure Docker Desktop is running. Keycloak will be available at `http://localhost:8081`.
 
+#### Default Keycloak realm/user (dev)
+- **Realm**: `alzheimer-realm`
+- **User**: `livreur`
+- **Password**: `livreur123`
+- **Realm role**: `LIVREUR`
+
+If you already started Keycloak before, it may have persisted an old realm in the `keycloak_data` Docker volume.
+To re-import the realm file, delete the volume and restart:
+```bash
+docker-compose -f docker/docker-compose.yml down -v
+docker-compose -f docker/docker-compose.yml up -d
+```
+
 ### 2. Start Discovery Server
 The service registry must be running for other services to register.
 ```bash

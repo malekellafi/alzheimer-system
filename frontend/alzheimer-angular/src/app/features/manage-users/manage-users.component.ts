@@ -13,12 +13,15 @@ import { MeterGroupModule } from 'primeng/metergroup';
 import { ChartModule } from 'primeng/chart';
 import { MenuItem, MessageService, ConfirmationService } from 'primeng/api';
 import { PatientService } from '../../services/patient.service';
+import { StaffService } from '../../services/staff.service';
 import { Patient } from '../../core/models/patient.model';
+import { StaffProfileResponse } from '../../core/models/staff-profile.model';
 
-export type UserTab = 'all' | 'patients' | 'caregivers';
+export type UserTab = 'all' | 'patients' | 'staff' | 'caregivers';
 
 export interface DirectoryUser {
   id: string;
+  code?: string; // patientCode or username
   name: string;
   email: string;
   role: 'Caregiver' | 'Patient' | 'Staff';
@@ -32,15 +35,15 @@ export interface DirectoryUser {
   selector: 'app-manage-users',
   standalone: true,
   imports: [
-    CommonModule, 
-    FormsModule, 
-    ButtonModule, 
-    AvatarModule, 
-    MenuModule, 
-    DialogModule, 
-    InputTextModule, 
-    InputNumberModule, 
-    InputNumberModule, 
+    CommonModule,
+    FormsModule,
+    ButtonModule,
+    AvatarModule,
+    MenuModule,
+    DialogModule,
+    InputTextModule,
+    InputNumberModule,
+    InputNumberModule,
     ToastModule,
     ConfirmDialogModule,
     MeterGroupModule,
@@ -52,13 +55,15 @@ export interface DirectoryUser {
 })
 export class ManageUsersComponent implements OnInit {
   private patientService = inject(PatientService);
+  private staffService = inject(StaffService);
 
   readonly activeTab = signal<UserTab>('all');
   readonly first = signal(0);
   readonly rows = signal(10);
-  
-  // Real patient data from service
+
+  // Real patient and staff data from services
   private realPatients = signal<DirectoryUser[]>([]);
+  private realStaff = signal<DirectoryUser[]>([]);
   loading = signal(true);
   errorMessage = signal<string | null>(null);
 
@@ -97,11 +102,13 @@ export class ManageUsersComponent implements OnInit {
 
   // Combined users based on active tab
   readonly users = computed(() => {
-    const all = [...this.realPatients(), ...this.staticUsers];
+    const all = [...this.realPatients(), ...this.realStaff(), ...this.staticUsers];
     const tab = this.activeTab();
-    
+
     if (tab === 'patients') {
       return this.realPatients();
+    } else if (tab === 'staff') {
+      return this.realStaff();
     } else if (tab === 'caregivers') {
       return this.staticUsers.filter(u => u.role === 'Caregiver');
     }
@@ -113,6 +120,7 @@ export class ManageUsersComponent implements OnInit {
   readonly tabs = [
     { id: 'all' as UserTab, label: 'All Users' },
     { id: 'patients' as UserTab, label: 'Patients' },
+    { id: 'staff' as UserTab, label: 'Staff' },
     { id: 'caregivers' as UserTab, label: 'Caregivers' },
   ];
 
@@ -135,7 +143,7 @@ export class ManageUsersComponent implements OnInit {
     },
     {
       label: 'Certified Caregivers',
-      value: '416',
+      value: (this.realStaff().length + this.staticUsers.length).toLocaleString(),
       trend: '0%',
       trendUp: null,
       icon: 'pi-heart',
@@ -154,8 +162,8 @@ export class ManageUsersComponent implements OnInit {
   // Meter Group Data for User Distribution
   readonly meterData = computed(() => [
     { label: 'Patients', color: '#6366f1', value: this.realPatients().length, icon: 'pi pi-user' },
-    { label: 'Caregivers', color: '#f59e0b', value: this.staticUsers.length, icon: 'pi pi-heart' },
-    { label: 'Staff', color: '#10b981', value: 0, icon: 'pi pi-id-card' }
+    { label: 'Staff', color: '#10b981', value: this.realStaff().length, icon: 'pi pi-id-card' },
+    { label: 'Caregivers', color: '#f59e0b', value: this.staticUsers.length, icon: 'pi pi-heart' }
   ]);
 
   // Chart Data for Registration Trends
@@ -192,13 +200,18 @@ export class ManageUsersComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.loadPatients();
+    this.loadData();
     this.initMenus();
 
-    // Reload when a new patient is added or deleted elsewhere
+    // Reload when data is refreshed elsewhere
     this.patientService.refresh$.subscribe(() => {
-      this.loadPatients();
+      this.loadData();
     });
+  }
+
+  loadData(): void {
+    this.loadPatients();
+    this.loadStaff();
   }
 
   private initMenus(): void {
@@ -238,6 +251,7 @@ export class ManageUsersComponent implements OnInit {
         console.log('API Response received:', data);
         const mapped: DirectoryUser[] = (Array.isArray(data) ? data : []).map((p: any, index: number) => ({
           id: p.id ? p.id.toString() : 'Unknown',
+          code: p.patientCode,
           name: `${p.firstName || p.first_name || 'Unknown'} ${p.lastName || p.last_name || ''}`.trim(),
           email: `${p.firstName?.toLowerCase() || 'patient'}.${p.lastName?.toLowerCase() || 'info'}@example.com`,
           role: 'Patient',
@@ -254,12 +268,32 @@ export class ManageUsersComponent implements OnInit {
       },
       error: (err: any) => {
         console.error('Patient API Error:', err);
-        const msg = err.status === 0 
-          ? 'Cannot connect to the patient microservice. Is it running on http://localhost:8080?' 
+        const msg = err.status === 0
+          ? 'Cannot connect to the patient microservice. Is it running on http://localhost:8080?'
           : `API Error: ${err.message || 'Unknown error'}`;
         this.errorMessage.set(msg);
         this.loading.set(false);
       }
+    });
+  }
+
+  loadStaff(): void {
+    this.staffService.getAll().subscribe({
+      next: (data: StaffProfileResponse[]) => {
+        const mapped: DirectoryUser[] = data.map((s, index) => ({
+          id: s.id.toString(),
+          code: s.username,
+          name: s.fullName,
+          email: `${s.username}@care.com`,
+          role: 'Staff',
+          status: s.active ? 'Active' : 'Offline',
+          lastActivity: 'Active',
+          avatar: `https://randomuser.me/api/portraits/men/${(index + 32) % 95}.jpg`,
+          avatarBg: this.getRandomColor(s.id)
+        }));
+        this.realStaff.set(mapped);
+      },
+      error: (err) => console.error('Staff API Error:', err)
     });
   }
 
@@ -270,12 +304,12 @@ export class ManageUsersComponent implements OnInit {
     this.first.set(0);
   }
 
-  onFilter(): void {}
-  onExport(): void {}
+  onFilter(): void { }
+  onExport(): void { }
 
   onEditUser(user: DirectoryUser): void {
     if (user.role !== 'Patient') return; // For now only patients are editable
-    
+
     // Split name back to first and last
     const nameParts = user.name.split(' ');
     const firstName = nameParts[0];
@@ -283,9 +317,10 @@ export class ManageUsersComponent implements OnInit {
 
     this.editingUser.set({
       id: parseInt(user.id),
+      patientCode: user.code || '',
       firstName: firstName,
       lastName: lastName,
-      age: 0 // We'd need to fetch full patient details or have age in the DirectoryUser model
+      age: 0
     });
 
     this.showEditDialog.set(true);
@@ -298,10 +333,10 @@ export class ManageUsersComponent implements OnInit {
     this.isUpdating.set(true);
     this.patientService.update(user.id, user).subscribe({
       next: () => {
-        this.messageService.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: 'User updated successfully' 
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'User updated successfully'
         });
         this.showEditDialog.set(false);
         this.isUpdating.set(false);
@@ -309,10 +344,10 @@ export class ManageUsersComponent implements OnInit {
       },
       error: (err) => {
         console.error('Update failed:', err);
-        this.messageService.add({ 
-            severity: 'error', 
-            summary: 'Update Failed', 
-            detail: 'Could not update user information' 
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Update Failed',
+          detail: 'Could not update user information'
         });
         this.isUpdating.set(false);
       }

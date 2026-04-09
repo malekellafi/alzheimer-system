@@ -1,0 +1,46 @@
+{
+  "realm": "alzheimer-realm",
+  "enabled": true,
+  "displayName": "Alzheimer Realm",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "System administrator" },
+      { "name": "DOCTOR", "description": "Doctor / neurologist" },
+      { "name": "CAREGIVER", "description": "Caregiver" },
+      { "name": "PATIENT", "description": "Patient" },
+      { "name": "LIVREUR", "description": "Delivery staff (livreur)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "alzheimer-frontend",
+      "name": "Alzheimer Frontend",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"]
+    }
+  ],
+  "users": [
+    {
+      "username": "livreur",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Livreur",
+      "lastName": "",
+      "email": "livreur@example.com",
+      "credentials": [
+        { "type": "password", "value": "livreur123", "temporary": false }
+      ],
+      "realmRoles": ["LIVREUR"]
+    }
+  ]
+}
+
+

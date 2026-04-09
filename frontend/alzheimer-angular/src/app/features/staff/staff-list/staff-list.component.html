@@ -1,0 +1,82 @@
+<div class="card staff-card">
+    <div class="header">
+        <div>
+            <h2>👥 Staff Management</h2>
+            <p>Manage your team's drivers and caregivers.</p>
+        </div>
+        <p-button label="New Staff" icon="pi pi-plus" (onClick)="openCreate()" />
+    </div>
+
+    <!-- Search -->
+    <div class="search-row">
+        <span class="p-input-icon-left search-wrap">
+            <i class="pi pi-search"></i>
+            <input pInputText [(ngModel)]="searchQuery" placeholder="Search by username or name..." />
+        </span>
+    </div>
+
+    <p-table [value]="filtered" [loading]="loading()" [tableStyle]="{'min-width':'50rem'}"
+        styleClass="p-datatable-striped p-datatable-sm">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-s>
+            <tr>
+                <td><code>{{ s.username }}</code></td>
+                <td>{{ s.fullName || '-' }}</td>
+                <td>{{ s.phone || '-' }}</td>
+                <td>
+                    <span class="status-pill" [class.active]="s.active" [class.inactive]="!s.active">
+                        {{ s.active ? 'Active' : 'Inactive' }}
+                    </span>
+                </td>
+                <td class="actions-cell">
+                    <button class="action-btn btn-edit" (click)="openEdit(s)" title="Edit">
+                        <i class="pi pi-pencil"></i>
+                    </button>
+                    <button class="action-btn btn-delete" (click)="delete(s)" title="Delete">
+                        <i class="pi pi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="5">No staff found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+    <p-toast />
+    <p-confirmDialog />
+</div>
+
+<!-- Dialog -->
+<p-dialog [header]="dialogMode() === 'create' ? 'New Staff' : 'Edit Staff'" [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)" [modal]="true" [style]="{width:'420px'}" [draggable]="false">
+    <div class="dialog-form">
+        <div class="field">
+            <label>Username *</label>
+            <input pInputText [(ngModel)]="formModel.username" placeholder="ex: staffmorning"
+                [disabled]="dialogMode() === 'edit'" />
+        </div>
+        <div class="field">
+            <label>Full Name</label>
+            <input pInputText [(ngModel)]="formModel.fullName" placeholder="ex: Ahmed Benali" />
+        </div>
+        <div class="field">
+            <label>Phone</label>
+            <input pInputText [(ngModel)]="formModel.phone" placeholder="ex: 0600000000" />
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <p-button label="Cancel" [text]="true" severity="secondary" (onClick)="dialogVisible.set(false)" />
+        <p-button label="Save" icon="pi pi-check" (onClick)="save()" />
+    </ng-template>
+</p-dialog>

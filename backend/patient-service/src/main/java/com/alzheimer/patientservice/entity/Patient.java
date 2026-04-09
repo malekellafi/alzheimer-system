@@ -2,6 +2,9 @@ package com.alzheimer.patientservice.entity;
 
 import javax.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.io.Serializable;
 
 @Entity
 @Table(name = "patients")
@@ -10,17 +13,25 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Patient {
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Patient implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
+
+    @Column(nullable = false, unique = true)
+    String patientCode;
 
     @Column(nullable = false)
-    private String firstName;
+    String firstName;
 
     @Column(nullable = false)
-    private String lastName;
+    String lastName;
 
-    private Integer age;
+    Integer age;
+
+    // GPS coordinates for map display (optional)
+    Double latitude;
+    Double longitude;
 }

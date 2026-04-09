@@ -17,7 +17,7 @@ public class PatientController {
     private final PatientService service;
 
     @PostMapping
-    public ResponseEntity<PatientResponse> create(@RequestBody PatientRequest request) {
+    public ResponseEntity<PatientResponse> create(@javax.validation.Valid @RequestBody PatientRequest request) {
         return ResponseEntity.ok(service.create(request));
     }
 
@@ -32,7 +32,8 @@ public class PatientController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PatientResponse> update(@PathVariable Long id, @RequestBody PatientRequest request) {
+    public ResponseEntity<PatientResponse> update(@PathVariable Long id,
+            @javax.validation.Valid @RequestBody PatientRequest request) {
         return ResponseEntity.ok(service.update(id, request));
     }
 

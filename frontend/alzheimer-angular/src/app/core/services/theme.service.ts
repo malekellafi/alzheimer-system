@@ -16,22 +16,15 @@ export class ThemeService {
   }
 
   toggle(): void {
-    this._isDark.update(v => !v);
-    localStorage.setItem(THEME_KEY, this._isDark() ? 'dark' : 'light');
+    // Disabled: Force light mode
   }
 
   private loadFromStorage(): boolean {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored) return stored === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return false; // Always light mode
   }
 
   private applyTheme(dark: boolean): void {
     const el = document.documentElement;
-    if (dark) {
-      el.classList.add(DARK_CLASS);
-    } else {
-      el.classList.remove(DARK_CLASS);
-    }
+    el.classList.remove(DARK_CLASS); // Ensure class is never added
   }
 }
