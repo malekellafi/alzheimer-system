@@ -73,9 +73,9 @@ export class RouteMapComponent implements OnInit, OnDestroy {
     private pollingSubscription?: Subscription;
     private simulationSubscription?: Subscription;
 
-    // Tunis center as fallback
-    private readonly DEFAULT_LAT = 36.8065;
-    private readonly DEFAULT_LNG = 10.1815;
+    // Ariana city center as fixed departure point
+    private readonly DEFAULT_LAT = 36.8665;
+    private readonly DEFAULT_LNG = 10.1647;
 
     ngOnInit(): void {
         this.routeId = Number(this.route.snapshot.paramMap.get('routeId'));
@@ -92,12 +92,24 @@ export class RouteMapComponent implements OnInit, OnDestroy {
         this.http.get<any>(`/patient-service/api/routes/${this.routeId}`).subscribe({
             next: (r) => {
                 this.routeInfo.set(r);
-                this.stops.set(r.stops || []);
+                this.loadStopsAndStart((r.stops || []) as StopInfo[]);
+            },
+            error: () => {
+                this.loadStopsAndStart([]);
+            }
+        });
+    }
+
+    private loadStopsAndStart(fallbackStops: StopInfo[]): void {
+        this.stopService.getStops(this.routeId).subscribe({
+            next: (stops) => {
+                this.stops.set((stops || []) as StopInfo[]);
                 this.loading.set(false);
                 setTimeout(() => this.initMap(), 200);
                 this.startPolling();
             },
             error: () => {
+                this.stops.set(fallbackStops);
                 this.loading.set(false);
                 setTimeout(() => this.initMap(), 200);
                 this.startPolling();
@@ -238,21 +250,31 @@ export class RouteMapComponent implements OnInit, OnDestroy {
         console.log('Starting simulation for route:', this.routeId);
         this.isSimulating.set(true);
 
-        const stopsWithCoords = this.stops().filter(s => s.latitude != null && s.longitude != null);
-        const routePoints = stopsWithCoords.length > 0
-            ? stopsWithCoords.map(s => ({ lat: s.latitude!, lng: s.longitude!, stopId: s.id }))
-            : [
-                { lat: 36.8065, lng: 10.1815, stopId: null }, // Start (Centre ville)
-                { lat: 36.8115, lng: 10.1865, stopId: null }, // Point 2
-                { lat: 36.8185, lng: 10.1925, stopId: null }, // Point 3
-                { lat: 36.8250, lng: 10.1980, stopId: null }, // Point 4 (Nord)
-                { lat: 36.8320, lng: 10.1900, stopId: null }, // Point 5
-                { lat: 36.8280, lng: 10.1800, stopId: null }  // End
-            ];
+        const stopsWithCoords = [...this.stops()]
+            .filter(s => s.latitude != null && s.longitude != null)
+            .sort((a, b) => a.stopOrder - b.stopOrder);
+
+        if (stopsWithCoords.length === 0) {
+            this.isSimulating.set(false);
+            this.messageService.add({
+                severity: 'warn',
+                summary: 'No GPS stops',
+                detail: 'No stop has valid patient coordinates. Please set latitude/longitude for patients first.'
+            });
+            return;
+        }
+
+        const routePoints = [
+            { lat: this.DEFAULT_LAT, lng: this.DEFAULT_LNG, stopId: null as number | null },
+            ...stopsWithCoords.map(s => ({ lat: s.latitude!, lng: s.longitude!, stopId: s.id }))
+        ];
 
         let step = 0;
         let currentLat = routePoints[0].lat;
         let currentLng = routePoints[0].lng;
+
+        // Place the vehicle at Ariana center as the fixed departure point.
+        this.updateLivreurMarker(currentLat, currentLng);
 
         this.simulationSubscription = interval(1000).subscribe(() => {
             if (routePoints.length === 0) return;

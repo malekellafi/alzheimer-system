@@ -7,7 +7,7 @@
     <p-button label="New Patient" icon="pi pi-plus" (onClick)="openCreate()"></p-button>
   </div>
 
-  <p-table [value]="patients()" [loading]="loading()" [tableStyle]="{ 'min-width': '50rem' }"
+  <p-table [value]="patients()" [loading]="loading()" [tableStyle]="{ 'min-width': '50rem' }" [paginator]="true" [rows]="5"
     styleClass="p-datatable-striped p-datatable-sm">
     <ng-template pTemplate="header">
       <tr>
@@ -64,15 +64,19 @@
   <div class="flex flex-col gap-4 pt-4">
     <div class="field">
       <label class="block font-semibold mb-1 text-sm text-gray-700">Patient Code *</label>
-      <input pInputText [(ngModel)]="formModel.patientCode" placeholder="ex: PAT-001" class="w-full" />
+      <input pInputText [(ngModel)]="formModel.patientCode" placeholder="ex: PAT-001" class="w-full"
+        (ngModelChange)="clearFieldError('patientCode')" />
+      <small class="field-error" *ngIf="fieldErrors()['patientCode']">{{ fieldErrors()['patientCode'] }}</small>
     </div>
     <div class="field">
       <label class="block font-semibold mb-1 text-sm text-gray-700">First Name *</label>
-      <input pInputText [(ngModel)]="formModel.firstName" class="w-full" />
+      <input pInputText [(ngModel)]="formModel.firstName" class="w-full" (ngModelChange)="clearFieldError('firstName')" />
+      <small class="field-error" *ngIf="fieldErrors()['firstName']">{{ fieldErrors()['firstName'] }}</small>
     </div>
     <div class="field">
       <label class="block font-semibold mb-1 text-sm text-gray-700">Last Name *</label>
-      <input pInputText [(ngModel)]="formModel.lastName" class="w-full" />
+      <input pInputText [(ngModel)]="formModel.lastName" class="w-full" (ngModelChange)="clearFieldError('lastName')" />
+      <small class="field-error" *ngIf="fieldErrors()['lastName']">{{ fieldErrors()['lastName'] }}</small>
     </div>
     <div class="field">
       <label class="block font-semibold mb-1 text-sm text-gray-700">Age</label>

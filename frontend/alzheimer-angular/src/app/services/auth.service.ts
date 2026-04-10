@@ -27,7 +27,7 @@ export class AuthService {
             this.profileSignal.set({ username, roles });
 
             // Load the full profile (async) for first/last name
-            keycloak.loadUserProfile().then(profile => {
+            keycloak.loadUserProfile().then((profile: { email?: string; firstName?: string; lastName?: string }) => {
                 const userProfile = {
                     username,
                     email: profile.email,
@@ -37,7 +37,7 @@ export class AuthService {
                 };
                 console.log('[AuthService] User profile loaded:', userProfile);
                 this.profileSignal.set(userProfile);
-            }).catch(err => {
+            }).catch((err: unknown) => {
                 console.error('Failed to load user profile from Keycloak', err);
             });
         }

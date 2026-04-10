@@ -41,6 +41,7 @@ export class MealSlotListComponent implements OnInit {
     dialogMode = signal<'create' | 'edit'>('create');
     editingId = signal<number | null>(null);
     formModel: MealSlotRequest = { time: '', mealType: MealType.BREAKFAST };
+    fieldErrors = signal<Record<string, string>>({});
 
     ngOnInit() { this.load(); }
 
@@ -56,6 +57,7 @@ export class MealSlotListComponent implements OnInit {
         this.dialogMode.set('create');
         this.editingId.set(null);
         this.formModel = { time: '', mealType: MealType.BREAKFAST };
+        this.fieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
@@ -63,14 +65,34 @@ export class MealSlotListComponent implements OnInit {
         this.dialogMode.set('edit');
         this.editingId.set(s.id);
         this.formModel = { time: s.time, mealType: s.mealType };
+        this.fieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
+    clearFieldError(field: 'mealType' | 'time') {
+        const next = { ...this.fieldErrors() };
+        delete next[field];
+        this.fieldErrors.set(next);
+    }
+
     save() {
-        if (!this.formModel.time || !this.formModel.mealType) {
-            this.messageService.add({ severity: 'warn', summary: 'Required', detail: 'Time and Type are required.' });
+        const time = this.formModel.time?.trim() || '';
+        const errors: Record<string, string> = {};
+        if (!time || !this.formModel.mealType) {
+            if (!this.formModel.mealType) errors['mealType'] = 'Meal type is required.';
+            if (!time) errors['time'] = 'Time is required.';
+        }
+        if (time && !/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/.test(time)) {
+            errors['time'] = 'Time format must be HH:mm or HH:mm:ss.';
+        }
+
+        this.fieldErrors.set(errors);
+        if (Object.keys(errors).length > 0) {
             return;
         }
+
+        this.formModel.time = time;
+
         const obs = this.dialogMode() === 'create'
             ? this.service.create(this.formModel)
             : this.service.update(this.editingId()!, this.formModel);

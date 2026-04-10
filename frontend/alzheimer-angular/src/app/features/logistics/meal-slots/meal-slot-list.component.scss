@@ -1,27 +1,46 @@
 .meal-slot-card {
     padding: 1.5rem;
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--surface-card);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--surface-border);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+}
 
-    .header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 2rem;
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
 
-        h2 {
-            margin: 0;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        p {
-            margin: 0.25rem 0 0;
-            color: var(--text-color-secondary);
-            font-size: 0.9rem;
-        }
+    h2 {
+        margin: 0;
+        font-weight: 700;
+        color: #2563eb;
     }
+
+    p {
+        margin: 0.35rem 0 0;
+        color: var(--text-color-secondary);
+        font-size: 0.95rem;
+    }
+}
+
+.table-wrap {
+    border: 1px solid var(--surface-border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, #fff 24%);
+}
+
+.actions-col {
+    width: 9.5rem;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-color-secondary);
+    padding: 1rem;
 }
 
 .meal-type-badge {
@@ -71,11 +90,13 @@
 .actions-cell {
     display: flex;
     gap: 0.5rem;
+    min-width: 8.5rem;
 }
 
 .action-btn {
-    width: 32px;
-    height: 32px;
+    min-width: 3.9rem;
+    height: 2rem;
+    padding: 0 0.6rem;
     border-radius: 8px;
     border: none;
     display: flex;
@@ -85,8 +106,10 @@
     transition: all 0.2s;
     background: var(--surface-hover);
 
-    i {
-        font-size: 0.9rem;
+    .btn-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        line-height: 1;
     }
 
     &.btn-edit {
@@ -127,5 +150,22 @@
         p-dropdown {
             width: 100%;
         }
+    }
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 0.78rem;
+    line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+    .meal-slot-card {
+        padding: 1rem;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
     }
 }

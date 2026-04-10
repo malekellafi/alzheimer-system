@@ -1,0 +1,29 @@
+<div class="livreur-layout">
+  <app-sidebar role="LIVREUR" [userName]="livreurName" userRole="Service Livraison"></app-sidebar>
+  <div class="livreur-main">
+    <header class="topbar">
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search patient" class="search-input" />
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" type="button" title="Notifications">
+          <span>🔔</span>
+          <span class="badge-dot"></span>
+        </button>
+        <button class="icon-btn" type="button" title="Calendar">
+          <span>📅</span>
+        </button>
+        <button class="btn-logout" type="button" (click)="logout()">
+          <span>Logout</span>
+          <span>🚪</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

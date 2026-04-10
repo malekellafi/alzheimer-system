@@ -7,7 +7,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CalendarModule } from 'primeng/calendar';
 import { DropdownModule } from 'primeng/dropdown';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { Textarea } from 'primeng/inputtextarea';
 import { FormsModule } from '@angular/forms';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -37,7 +37,7 @@ type FilterStatus = 'ALL' | DeliveryStatus;
     InputNumberModule,
     CalendarModule,
     DropdownModule,
-    InputTextareaModule,
+    Textarea,
     ToastModule,
     ConfirmDialogModule,
   ],
@@ -76,6 +76,7 @@ export class DeliveryTaskListComponent implements OnInit {
     assignedStaffUsername: '' as string,
     notes: '' as string,
   };
+  fieldErrors = signal<Record<string, string>>({});
 
   readonly statusOptions = [
     { label: 'All', value: 'ALL' as FilterStatus },
@@ -170,6 +171,7 @@ export class DeliveryTaskListComponent implements OnInit {
       assignedStaffUsername: '',
       notes: '',
     };
+    this.fieldErrors.set({});
     this.dialogVisible.set(true);
   }
 
@@ -188,16 +190,37 @@ export class DeliveryTaskListComponent implements OnInit {
       notes: task.notes ?? '',
     };
 
+    this.fieldErrors.set({});
     this.dialogVisible.set(true);
   }
 
+  clearFieldError(field: 'patientCode' | 'deliveryDate' | 'plannedTime'): void {
+    const next = { ...this.fieldErrors() };
+    delete next[field];
+    this.fieldErrors.set(next);
+  }
+
   save(): void {
-    if (!this.formModel.patientCode || !this.formModel.deliveryDate || !this.formModel.plannedTime) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Validation',
-        detail: 'Patient, date and time are required.',
-      });
+    const patientCode = this.formModel.patientCode?.trim() || '';
+    const plannedTime = this.formModel.plannedTime?.trim() || '';
+    const errors: Record<string, string> = {};
+    if (!patientCode) {
+      errors['patientCode'] = 'Patient code is required.';
+    }
+    if (!this.formModel.deliveryDate) {
+      errors['deliveryDate'] = 'Delivery date is required.';
+    }
+    if (!plannedTime) {
+      errors['plannedTime'] = 'Planned time is required.';
+    }
+
+    const hhmmRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    if (plannedTime && !hhmmRegex.test(plannedTime)) {
+      errors['plannedTime'] = 'Planned time must be in HH:mm format.';
+    }
+
+    this.fieldErrors.set(errors);
+    if (Object.keys(errors).length > 0) {
       return;
     }
 

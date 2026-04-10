@@ -34,6 +34,7 @@ export class AssignmentListComponent implements OnInit {
     dialogVisible = signal(false);
     dialogMode = signal<'create' | 'edit'>('create');
     editingId = signal<number | null>(null);
+    fieldErrors = signal<Record<string, string>>({});
 
     formModel: AssignmentRequest & { startDateObj: Date | null; endDateObj: Date | null } = {
         username: '',
@@ -58,6 +59,7 @@ export class AssignmentListComponent implements OnInit {
         this.dialogMode.set('create');
         this.editingId.set(null);
         this.formModel = { username: '', patientCode: '', startDate: '', endDate: '', startDateObj: null, endDateObj: null };
+        this.fieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
@@ -72,19 +74,44 @@ export class AssignmentListComponent implements OnInit {
             startDateObj: a.startDate ? new Date(a.startDate) : null,
             endDateObj: a.endDate ? new Date(a.endDate) : null
         };
+        this.fieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
+    clearFieldError(field: 'username' | 'patientCode' | 'startDateObj' | 'endDateObj') {
+        const next = { ...this.fieldErrors() };
+        delete next[field];
+        this.fieldErrors.set(next);
+    }
+
     save() {
-        if (!this.formModel.username.trim() || !this.formModel.patientCode.trim()) {
-            this.messageService.add({ severity: 'warn', summary: 'Required', detail: 'Staff and Patient are required.' });
+        const username = this.formModel.username?.trim() || '';
+        const patientCode = this.formModel.patientCode?.trim() || '';
+        const startDateObj = this.formModel.startDateObj;
+        const endDateObj = this.formModel.endDateObj;
+        const errors: Record<string, string> = {};
+
+        if (!username || !patientCode) {
+            if (!username) errors['username'] = 'Staff username is required.';
+            if (!patientCode) errors['patientCode'] = 'Patient code is required.';
+        }
+        if (!startDateObj) {
+            errors['startDateObj'] = 'Start date is required.';
+        }
+        if (startDateObj && endDateObj && endDateObj < startDateObj) {
+            errors['endDateObj'] = 'End date must be after or equal to start date.';
+        }
+
+        this.fieldErrors.set(errors);
+        if (Object.keys(errors).length > 0) {
             return;
         }
+
         const payload: AssignmentRequest = {
-            username: this.formModel.username,
-            patientCode: this.formModel.patientCode,
-            startDate: this.formModel.startDateObj ? this.formModel.startDateObj.toISOString().substring(0, 10) : new Date().toISOString().substring(0, 10),
-            endDate: this.formModel.endDateObj ? this.formModel.endDateObj.toISOString().substring(0, 10) : undefined
+            username,
+            patientCode,
+            startDate: startDateObj ? startDateObj.toISOString().substring(0, 10) : new Date().toISOString().substring(0, 10),
+            endDate: endDateObj ? endDateObj.toISOString().substring(0, 10) : undefined
         };
         const obs = this.dialogMode() === 'create'
             ? this.service.create(payload)

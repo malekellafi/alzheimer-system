@@ -32,6 +32,7 @@ export class PatientListComponent implements OnInit {
   dialogVisible = signal(false);
   dialogMode = signal<'create' | 'edit'>('create');
   formModel: any = { id: null, patientCode: '', firstName: '', lastName: '', age: null, latitude: null, longitude: null };
+  fieldErrors = signal<Record<string, string>>({});
 
   ngOnInit(): void {
     this.loadData();
@@ -54,26 +55,42 @@ export class PatientListComponent implements OnInit {
   openCreate() {
     this.dialogMode.set('create');
     this.formModel = { id: null, patientCode: '', firstName: '', lastName: '', age: null, latitude: null, longitude: null };
+    this.fieldErrors.set({});
     this.dialogVisible.set(true);
   }
 
   openEdit(p: Patient) {
     this.dialogMode.set('edit');
     this.formModel = { ...p };
+    this.fieldErrors.set({});
     this.dialogVisible.set(true);
   }
 
+  clearFieldError(field: 'patientCode' | 'firstName' | 'lastName') {
+    const next = { ...this.fieldErrors() };
+    delete next[field];
+    this.fieldErrors.set(next);
+  }
+
   save() {
-    // Validation
-    if (!this.formModel.patientCode || !this.formModel.firstName || !this.formModel.lastName) {
-      this.messageService.add({ severity: 'warn', summary: 'Validation', detail: 'Code, first name and last name are required.' });
+    const patientCode = this.formModel.patientCode?.trim() || '';
+    const firstName = this.formModel.firstName?.trim() || '';
+    const lastName = this.formModel.lastName?.trim() || '';
+
+    const errors: Record<string, string> = {};
+    if (!patientCode) errors['patientCode'] = 'Patient code is required.';
+    if (!firstName) errors['firstName'] = 'First name is required.';
+    if (!lastName) errors['lastName'] = 'Last name is required.';
+
+    this.fieldErrors.set(errors);
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
     const req = {
-      patientCode: this.formModel.patientCode,
-      firstName: this.formModel.firstName,
-      lastName: this.formModel.lastName,
+      patientCode,
+      firstName,
+      lastName,
       age: this.formModel.age,
       latitude: this.formModel.latitude,
       longitude: this.formModel.longitude

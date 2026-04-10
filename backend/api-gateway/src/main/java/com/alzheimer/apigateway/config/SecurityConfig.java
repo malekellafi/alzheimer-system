@@ -36,12 +36,9 @@ public class SecurityConfig {
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         .pathMatchers("/actuator/**").permitAll()
-                        // GPS location tracking endpoints
-                        .pathMatchers("/patient-service/api/locations/**")
-                        .authenticated()
-                        // Delivery tasks: allow delivery staff + core operational roles
-                        .pathMatchers("/patient-service/api/delivery-tasks/**")
-                        .authenticated()
+                    // Patient-service APIs: allow all users for all methods
+                    .pathMatchers("/patient-service/api/**")
+                        .permitAll()
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))

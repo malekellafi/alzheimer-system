@@ -38,6 +38,7 @@ export class StaffListComponent implements OnInit {
     dialogMode = signal<'create' | 'edit'>('create');
     editingId = signal<number | null>(null);
     formModel = { username: '', fullName: '', phone: '' };
+    fieldErrors = signal<Record<string, string>>({});
 
     ngOnInit() { this.load(); }
 
@@ -61,6 +62,7 @@ export class StaffListComponent implements OnInit {
         this.dialogMode.set('create');
         this.editingId.set(null);
         this.formModel = { username: '', fullName: '', phone: '' };
+        this.fieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
@@ -68,14 +70,41 @@ export class StaffListComponent implements OnInit {
         this.dialogMode.set('edit');
         this.editingId.set(s.id);
         this.formModel = { username: s.username || '', fullName: s.fullName || '', phone: s.phone || '' };
+        this.fieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
+    clearFieldError(field: 'username' | 'fullName' | 'phone') {
+        const next = { ...this.fieldErrors() };
+        delete next[field];
+        this.fieldErrors.set(next);
+    }
+
     save() {
-        if (!this.formModel.username.trim()) {
-            this.messageService.add({ severity: 'warn', summary: 'Required', detail: 'Username is required.' });
+        const username = this.formModel.username?.trim() || '';
+        const fullName = this.formModel.fullName?.trim() || '';
+        const phone = this.formModel.phone?.trim() || '';
+
+        const errors: Record<string, string> = {};
+        if (!username) {
+            errors['username'] = 'Username is required.';
+        }
+        if (!fullName) {
+            errors['fullName'] = 'Full name is required.';
+        }
+        if (!phone) {
+            errors['phone'] = 'Phone is required.';
+        }
+
+        this.fieldErrors.set(errors);
+        if (Object.keys(errors).length > 0) {
             return;
         }
+
+        this.formModel.username = username;
+        this.formModel.fullName = fullName;
+        this.formModel.phone = phone;
+
         const obs = this.dialogMode() === 'create'
             ? this.service.create(this.formModel)
             : this.service.update(this.editingId()!, this.formModel);

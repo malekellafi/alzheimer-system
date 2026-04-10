@@ -4,18 +4,17 @@
             <h2>👥 Staff Management</h2>
             <p>Manage your team's drivers and caregivers.</p>
         </div>
-        <p-button label="New Staff" icon="pi pi-plus" (onClick)="openCreate()" />
+        <p-button label="New Staff" (onClick)="openCreate()" styleClass="header-cta" />
     </div>
 
     <!-- Search -->
     <div class="search-row">
-        <span class="p-input-icon-left search-wrap">
-            <i class="pi pi-search"></i>
+        <span class="search-wrap">
             <input pInputText [(ngModel)]="searchQuery" placeholder="Search by username or name..." />
         </span>
     </div>
 
-    <p-table [value]="filtered" [loading]="loading()" [tableStyle]="{'min-width':'50rem'}"
+    <p-table [value]="filtered" [loading]="loading()" [tableStyle]="{'min-width':'50rem'}" [paginator]="true" [rows]="5"
         styleClass="p-datatable-striped p-datatable-sm">
         <ng-template pTemplate="header">
             <tr>
@@ -38,10 +37,10 @@
                 </td>
                 <td class="actions-cell">
                     <button class="action-btn btn-edit" (click)="openEdit(s)" title="Edit">
-                        <i class="pi pi-pencil"></i>
+                        <span class="btn-label">Edit</span>
                     </button>
                     <button class="action-btn btn-delete" (click)="delete(s)" title="Delete">
-                        <i class="pi pi-trash"></i>
+                        <span class="btn-label">Delete</span>
                     </button>
                 </td>
             </tr>
@@ -59,24 +58,30 @@
 
 <!-- Dialog -->
 <p-dialog [header]="dialogMode() === 'create' ? 'New Staff' : 'Edit Staff'" [visible]="dialogVisible()"
-    (visibleChange)="dialogVisible.set($event)" [modal]="true" [style]="{width:'420px'}" [draggable]="false">
+    (visibleChange)="dialogVisible.set($event)" [modal]="true" [style]="{width:'420px'}" [draggable]="false"
+    [appendTo]="'body'" styleClass="handsome-dialog" [dismissableMask]="true">
     <div class="dialog-form">
         <div class="field">
             <label>Username *</label>
             <input pInputText [(ngModel)]="formModel.username" placeholder="ex: staffmorning"
-                [disabled]="dialogMode() === 'edit'" />
+                [disabled]="dialogMode() === 'edit'" (ngModelChange)="clearFieldError('username')" />
+            <small class="field-error" *ngIf="fieldErrors()['username']">{{ fieldErrors()['username'] }}</small>
         </div>
         <div class="field">
-            <label>Full Name</label>
-            <input pInputText [(ngModel)]="formModel.fullName" placeholder="ex: Ahmed Benali" />
+            <label>Full Name *</label>
+            <input pInputText [(ngModel)]="formModel.fullName" placeholder="ex: Ahmed Benali"
+                (ngModelChange)="clearFieldError('fullName')" />
+            <small class="field-error" *ngIf="fieldErrors()['fullName']">{{ fieldErrors()['fullName'] }}</small>
         </div>
         <div class="field">
-            <label>Phone</label>
-            <input pInputText [(ngModel)]="formModel.phone" placeholder="ex: 0600000000" />
+            <label>Phone *</label>
+            <input pInputText [(ngModel)]="formModel.phone" placeholder="ex: 0600000000"
+                (ngModelChange)="clearFieldError('phone')" />
+            <small class="field-error" *ngIf="fieldErrors()['phone']">{{ fieldErrors()['phone'] }}</small>
         </div>
     </div>
     <ng-template pTemplate="footer">
         <p-button label="Cancel" [text]="true" severity="secondary" (onClick)="dialogVisible.set(false)" />
-        <p-button label="Save" icon="pi pi-check" (onClick)="save()" />
+        <p-button label="Save" (onClick)="save()" />
     </ng-template>
 </p-dialog>

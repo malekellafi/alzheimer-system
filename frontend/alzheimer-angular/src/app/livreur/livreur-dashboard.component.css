@@ -1,0 +1,67 @@
+.dashboard-layout {
+  min-height: 100vh;
+  display: flex;
+  background: #f4f6fb;
+}
+
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #1f2937;
+}
+
+.logout-btn {
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.content-area {
+  padding: 24px;
+}
+
+.welcome-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.welcome-card h2 {
+  margin: 0 0 10px;
+  color: #111827;
+}
+
+.welcome-card p {
+  margin: 0 0 10px;
+  color: #4b5563;
+}
+
+.date {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+@media (max-width: 900px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+}

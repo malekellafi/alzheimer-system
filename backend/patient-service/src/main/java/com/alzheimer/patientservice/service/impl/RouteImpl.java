@@ -148,14 +148,13 @@ public class RouteImpl implements IRouteService {
     }
 
     private RouteStopResponseDTO mapStopToDTO(com.alzheimer.patientservice.entity.RouteStop s) {
-        Double stopLat = s.getLatitude();
-        Double stopLng = s.getLongitude();
-
-        // Fallback to patient coordinates if stop-specific ones are missing
-        if (stopLat == null && s.getPatient() != null)
-            stopLat = s.getPatient().getLatitude();
-        if (stopLng == null && s.getPatient() != null)
-            stopLng = s.getPatient().getLongitude();
+        // Always prefer the current patient profile coordinates.
+        Double stopLat = s.getPatient() != null && s.getPatient().getLatitude() != null
+                ? s.getPatient().getLatitude()
+                : s.getLatitude();
+        Double stopLng = s.getPatient() != null && s.getPatient().getLongitude() != null
+                ? s.getPatient().getLongitude()
+                : s.getLongitude();
 
         return RouteStopResponseDTO.builder()
                 .id(s.getId())

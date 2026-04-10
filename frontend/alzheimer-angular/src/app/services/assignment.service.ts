@@ -23,7 +23,7 @@ export interface AssignmentRequest {
 
 @Injectable({ providedIn: 'root' })
 export class AssignmentService {
-    private api = 'http://localhost:8080/patient-service/api/assignments';
+    private api = 'http://localhost:8082/patient-service/api/assignments';
 
     constructor(private http: HttpClient) { }
 

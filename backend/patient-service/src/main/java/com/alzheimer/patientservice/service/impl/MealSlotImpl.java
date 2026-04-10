@@ -91,6 +91,7 @@ public class MealSlotImpl implements IMealSlotService {
                 .id(m.getId())
                 .time(m.getTime())
                 .mealType(m.getMealType())
+                .enabled(m.getEnabled())
                 .build();
     }
 }

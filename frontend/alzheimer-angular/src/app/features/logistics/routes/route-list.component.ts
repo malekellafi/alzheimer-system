@@ -2,10 +2,10 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { RouteService, RouteResponse, RouteRequest, RouteStatus, RouteStopResponse, RouteStopRequest } from '../../../services/route.service';
 import { StaffService } from '../../../services/staff.service';
 import { MealSlotService } from '../../../services/meal-slot.service';
-import { PatientService } from '../../../services/patient.service';
 import { RouteStopService } from '../../../services/route-stop.service';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { TableModule } from 'primeng/table';
@@ -33,7 +33,7 @@ export class RouteListComponent implements OnInit {
     private service = inject(RouteService);
     private staffService = inject(StaffService);
     private slotService = inject(MealSlotService);
-    private patientService = inject(PatientService);
+    private http = inject(HttpClient);
     private stopService = inject(RouteStopService);
     private messageService = inject(MessageService);
     private confirmationService = inject(ConfirmationService);
@@ -42,18 +42,20 @@ export class RouteListComponent implements OnInit {
     routes = signal<RouteResponse[]>([]);
     loading = signal(false);
 
-    staffOptions: { label: string, value: number }[] = [];
-    slotOptions: { label: string, value: number }[] = [];
+    staffOptions: { label: string, value: string }[] = [];
+    slotOptions: { label: string, value: string }[] = [];
     patientOptions: { label: string, value: number }[] = [];
 
     dialogVisible = signal(false);
     dialogMode = signal<'create' | 'edit'>('create');
     editingId = signal<number | null>(null);
     dateObj: Date | null = null;
-    formModel: any = { routeDate: '', mealSlotId: null, staffId: null, label: '' };
+    formModel: any = { routeDate: '', mealSlotId: '', staffId: '', label: '' };
+    routeFieldErrors = signal<Record<string, string>>({});
 
     addStopVisible = signal(false);
     stopForm: RouteStopRequest = { patientId: 0, stopOrder: 1, notes: '' };
+    stopFieldErrors = signal<Record<string, string>>({});
 
     detailsVisible = signal(false);
     selectedRoute = signal<RouteResponse | null>(null);
@@ -74,13 +76,30 @@ export class RouteListComponent implements OnInit {
 
     loadOptions() {
         this.staffService.getActive().subscribe(data => {
-            this.staffOptions = data.map(s => ({ label: s.fullName || s.username, value: s.id }));
+            this.staffOptions = data.map(s => ({ label: s.fullName || s.username, value: String(s.id) }));
         });
         this.slotService.getAll().subscribe(data => {
-            this.slotOptions = data.map(s => ({ label: `${s.mealType} - ${s.time}`, value: s.id }));
+            this.slotOptions = data.map(s => ({ label: `${s.mealType} - ${s.time}`, value: String(s.id) }));
         });
-        this.patientService.getAll().subscribe((data: any) => {
-            this.patientOptions = (data as any[]).map(p => ({ label: `${p.patientCode} - ${p.firstName} ${p.lastName}`, value: p.id }));
+        this.http.get<any[]>('http://localhost:8082/patient-service/api/patients').subscribe((data: any) => {
+            const rows: any[] = Array.isArray(data)
+                ? data
+                : (Array.isArray(data?.content) ? data.content : []);
+
+            this.patientOptions = rows
+                .map((p: any) => {
+                    const id = Number(p?.id ?? p?.idPatient ?? p?.patientId ?? 0);
+                    const code = p?.patientCode ?? p?.codePatient ?? '';
+                    const firstName = p?.firstName ?? p?.prenom ?? '';
+                    const lastName = p?.lastName ?? p?.nom ?? '';
+                    const fullName = `${firstName} ${lastName}`.trim();
+                    const label = [code, fullName].filter(Boolean).join(' - ');
+                    return id > 0 ? { label, value: id } : null;
+                })
+                .filter((x: { label: string; value: number } | null): x is { label: string; value: number } => !!x && !!x.label);
+        }, () => {
+            this.patientOptions = [];
+            this.error('Could not load patients for route stops.');
         });
     }
 
@@ -88,7 +107,8 @@ export class RouteListComponent implements OnInit {
         this.dialogMode.set('create');
         this.editingId.set(null);
         this.dateObj = new Date();
-        this.formModel = { routeDate: '', mealSlotId: null, staffId: null, label: '' };
+        this.formModel = { routeDate: '', mealSlotId: '', staffId: '', label: '' };
+        this.routeFieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
@@ -98,41 +118,53 @@ export class RouteListComponent implements OnInit {
         this.dateObj = new Date(r.routeDate);
         this.formModel = {
             routeDate: r.routeDate,
-            mealSlotId: r.mealSlotId,
-            staffId: r.staffId,
+            mealSlotId: r.mealSlotId != null ? String(r.mealSlotId) : '',
+            staffId: r.staffId != null ? String(r.staffId) : '',
             label: r.label || ''
         };
+        this.routeFieldErrors.set({});
         this.dialogVisible.set(true);
     }
 
+    clearRouteFieldError(field: 'date' | 'staffId' | 'mealSlotId') {
+        const next = { ...this.routeFieldErrors() };
+        delete next[field];
+        this.routeFieldErrors.set(next);
+    }
+
     save() {
-        if (!this.dateObj || !this.formModel.mealSlotId || !this.formModel.staffId) {
-            let missing = [];
-            if (!this.dateObj) missing.push('Date');
-            if (!this.formModel.staffId) missing.push('Staff');
-            if (!this.formModel.mealSlotId) missing.push('Créneau');
+        const errors: Record<string, string> = {};
+        if (!this.dateObj) {
+            errors['date'] = 'Route date is required.';
+        }
+        if (!this.formModel.staffId) {
+            errors['staffId'] = 'Staff is required.';
+        }
+        if (!this.formModel.mealSlotId) {
+            errors['mealSlotId'] = this.slotOptions.length === 0
+                ? 'No meal slots available. Create one first.'
+                : 'Meal slot is required.';
+        }
 
-            this.messageService.add({
-                severity: 'warn',
-                summary: 'Required Fields',
-                detail: `Please fill: ${missing.join(', ')}`
-            });
-
-            if (this.slotOptions.length === 0) {
-                this.messageService.add({
-                    severity: 'info',
-                    summary: 'Note',
-                    detail: 'No meal slots configured. Go to "Meal Slots" to create one.',
-                    sticky: true
-                });
-            }
+        this.routeFieldErrors.set(errors);
+        if (Object.keys(errors).length > 0) {
             return;
         }
-        this.formModel.routeDate = this.dateObj.toISOString().substring(0, 10);
+        const routeDateObj = this.dateObj;
+        if (!routeDateObj) {
+            return;
+        }
+        this.formModel.routeDate = routeDateObj.toISOString().substring(0, 10);
+        const payload: RouteRequest = {
+            routeDate: this.formModel.routeDate,
+            mealSlotId: Number(this.formModel.mealSlotId),
+            staffId: Number(this.formModel.staffId),
+            label: this.formModel.label || undefined
+        };
 
         const obs = this.dialogMode() === 'create'
-            ? this.service.create(this.formModel)
-            : this.service.update(this.editingId()!, this.formModel);
+            ? this.service.create(payload)
+            : this.service.update(this.editingId()!, payload);
 
         obs.subscribe({
             next: () => { this.dialogVisible.set(false); this.load(); this.success('Route saved.'); },
@@ -192,21 +224,56 @@ export class RouteListComponent implements OnInit {
     openAddStop() {
         const nextOrder = (this.stops().length || 0) + 1;
         this.stopForm = { patientId: 0, stopOrder: nextOrder, notes: '' };
+        this.stopFieldErrors.set({});
         this.addStopVisible.set(true);
     }
 
+    clearStopFieldError(field: 'patientId' | 'stopOrder') {
+        const next = { ...this.stopFieldErrors() };
+        delete next[field];
+        this.stopFieldErrors.set(next);
+    }
+
+    hasSelectedPatient(): boolean {
+        return Number(this.stopForm.patientId) > 0;
+    }
+
     confirmAddStop() {
-        if (!this.stopForm.patientId) return;
+        const patientId = Number(this.stopForm.patientId);
+        const stopOrder = Number(this.stopForm.stopOrder);
+        const errors: Record<string, string> = {};
+        if (!patientId || patientId <= 0) {
+            errors['patientId'] = 'Patient is required.';
+        }
+        if (!stopOrder || stopOrder <= 0) {
+            errors['stopOrder'] = 'Delivery order must be greater than 0.';
+        }
+        this.stopFieldErrors.set(errors);
+        if (Object.keys(errors).length > 0) {
+            return;
+        }
         const routeId = this.selectedRoute()?.id;
         if (!routeId) return;
 
-        this.stopService.addStop(routeId, this.stopForm).subscribe({
+        const payload: RouteStopRequest = {
+            patientId,
+            stopOrder,
+            notes: this.stopForm.notes
+        };
+
+        this.stopService.addStop(routeId, payload).subscribe({
             next: () => {
                 this.addStopVisible.set(false);
                 this.loadStops(routeId);
                 this.success('Stop added.');
             },
-            error: () => this.error('Error while adding stop.')
+            error: (e) => {
+                const backendMessage = e?.error?.error || e?.error?.message || '';
+                if (backendMessage.toLowerCase().includes('patient')) {
+                    this.stopFieldErrors.set({ ...this.stopFieldErrors(), patientId: backendMessage });
+                }
+                this.error(backendMessage || 'Error while adding stop.');
+            }
         });
     }
 

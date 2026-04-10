@@ -1,0 +1,18 @@
+<div class="dashboard-layout">
+  <app-sidebar [role]="'LIVREUR'" [userName]="'Livreur'" [userRole]="'Service Livraison'"></app-sidebar>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <h1>Dashboard Livreur</h1>
+      <button class="logout-btn" (click)="logout()">Retour</button>
+    </header>
+
+    <main class="content-area">
+      <section class="welcome-card">
+        <h2>Bienvenue sur l'espace livreur</h2>
+        <p>La sidebar est vide pour le moment. Les liens seront ajoutés plus tard.</p>
+        <p class="date">{{ currentDate | date:'fullDate' }}</p>
+      </section>
+    </main>
+  </div>
+</div>

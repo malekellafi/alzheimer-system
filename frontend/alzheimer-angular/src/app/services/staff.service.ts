@@ -5,7 +5,7 @@ import { StaffProfileResponse } from '../core/models/staff-profile.model';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService {
-    private api = 'http://localhost:8080/patient-service/api/staff-profiles';
+    private api = 'http://localhost:8082/patient-service/api/staff-profiles';
 
     constructor(private http: HttpClient) { }
 

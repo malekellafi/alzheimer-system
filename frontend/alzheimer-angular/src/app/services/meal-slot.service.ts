@@ -23,7 +23,7 @@ export interface MealSlotRequest {
 
 @Injectable({ providedIn: 'root' })
 export class MealSlotService {
-    private api = 'http://localhost:8080/patient-service/api/meal-slots';
+    private api = 'http://localhost:8082/patient-service/api/meal-slots';
 
     constructor(private http: HttpClient) { }
 

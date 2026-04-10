@@ -11,7 +11,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class DeliveryTaskService {
   private readonly baseUrl =
-    'http://localhost:8080/patient-service/api/delivery-tasks';
+    'http://localhost:8082/patient-service/api/delivery-tasks';
 
   constructor(private http: HttpClient) { }
 

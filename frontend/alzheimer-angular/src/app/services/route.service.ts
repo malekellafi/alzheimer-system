@@ -49,7 +49,7 @@ export interface RouteStopRequest {
 
 @Injectable({ providedIn: 'root' })
 export class RouteService {
-    private api = 'http://localhost:8080/patient-service/api/routes';
+    private api = 'http://localhost:8082/patient-service/api/routes';
 
     constructor(private http: HttpClient) { }
 

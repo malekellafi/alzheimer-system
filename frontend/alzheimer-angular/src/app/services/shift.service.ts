@@ -22,7 +22,7 @@ export interface ShiftRequest {
 
 @Injectable({ providedIn: 'root' })
 export class ShiftService {
-    private api = 'http://localhost:8080/patient-service/api/shifts';
+    private api = 'http://localhost:8082/patient-service/api/shifts';
 
     constructor(private http: HttpClient) { }
 

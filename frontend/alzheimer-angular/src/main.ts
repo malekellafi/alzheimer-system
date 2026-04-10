@@ -1,12 +1,7 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { AppComponent } from './app/app.component';
-import keycloak from './app/keycloak';
+import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { AppModule } from './app/app.module';
 
-keycloak.init({
-  onLoad: 'login-required',
-  checkLoginIframe: false
-}).then(() => {
-  bootstrapApplication(AppComponent, appConfig)
-    .catch((err) => console.error(err));
-}).catch((error) => console.error('Keycloak init failed', error));
+platformBrowserDynamic().bootstrapModule(AppModule, {
+  ngZoneEventCoalescing: true,
+})
+  .catch(err => console.error(err));

@@ -16,13 +16,13 @@ public class RouteStopController {
 
     private final IRouteStopService routeStopService;
 
-    @PostMapping("/{routeId}")
+    @PostMapping({"/{routeId}", "/route/{routeId}"})
     public RouteStopResponseDTO addStop(@PathVariable Long routeId,
                                         @Valid @RequestBody RouteStopRequestDTO dto) {
         return routeStopService.addStop(routeId, dto);
     }
 
-    @GetMapping("/{routeId}")
+    @GetMapping({"/{routeId}", "/route/{routeId}"})
     public List<RouteStopResponseDTO> getStops(@PathVariable Long routeId) {
         return routeStopService.getStops(routeId);
     }

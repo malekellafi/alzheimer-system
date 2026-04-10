@@ -102,16 +102,14 @@ public class RouteStopImpl implements IRouteStopService {
     }
 
     private RouteStopResponseDTO toDTO(RouteStop s) {
-        Double stopLat = s.getLatitude();
-        Double stopLng = s.getLongitude();
-
-        // Fallback to patient coordinates if stop-specific ones are missing
-        if (stopLat == null && s.getPatient() != null) {
-            stopLat = s.getPatient().getLatitude();
-        }
-        if (stopLng == null && s.getPatient() != null) {
-            stopLng = s.getPatient().getLongitude();
-        }
+        // Always prefer the current patient profile coordinates.
+        // This guarantees tracking follows the latest patient position updates.
+        Double stopLat = s.getPatient() != null && s.getPatient().getLatitude() != null
+                ? s.getPatient().getLatitude()
+                : s.getLatitude();
+        Double stopLng = s.getPatient() != null && s.getPatient().getLongitude() != null
+                ? s.getPatient().getLongitude()
+                : s.getLongitude();
 
         return RouteStopResponseDTO.builder()
                 .id(s.getId())
